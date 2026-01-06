@@ -1,0 +1,21 @@
+.footer {
+    background-color: var(--bg-dark);
+    color: white;
+    padding: var(--spacing-2xl) 0;
+    margin-top: auto;
+}
+
+.footer__content {
+    text-align: center;
+}
+
+.footer__content p {
+    margin-bottom: var(--spacing-sm);
+    opacity: 0.8;
+}
+
+.footer__content p:last-child {
+    margin-bottom: 0;
+    font-size: var(--font-size-sm);
+    opacity: 0.6;
+}

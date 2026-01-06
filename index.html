@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Умное портфолио | Фильтр проектов</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Секси темная цветовая палитра */
+            --primary-color: #ff6b9d;
+            --primary-dark: #ff4d87;
+            --primary-light: #ff8cb3;
+            --secondary-color: #9d4eff;
+            --secondary-dark: #8a2be2;
+            --accent-color: #00ffd5;
+            --accent-hover: #00e6c3;
+            
+            --bg-dark: #0a0a14;
+            --bg-darker: #05050a;
+            --bg-card: #1a1a2e;
+            --bg-card-hover: #252544;
+            --bg-light: #2d2d4d;
+            
+            --text-color: #e6e6ff;
+            --text-light: #b8b8d6;
+            --text-lighter: #8a8ab3;
+            
+            --border-color: #3d3d6b;
+            --border-light: #4a4a7a;
+            --border-dark: #2a2a4a;
+            
+            --font-family: 'Inter', sans-serif;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow: 0 4px 16px rgba(0,0,0,0.4);
+            --shadow-md: 0 8px 32px rgba(0,0,0,0.5);
+            --transition-fast: 0.2s ease;
+            --transition-slow: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        body {
+            font-family: var(--font-family);
+            line-height: 1.6;
+            color: var(--text-color);
+            background: linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 50%, #151528 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, 
+                rgba(157, 78, 255, 0.1) 0%, 
+                rgba(255, 107, 157, 0.15) 50%, 
+                rgba(0, 255, 213, 0.1) 100%);
+            padding: var(--spacing-xl) 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 107, 157, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(157, 78, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(0, 255, 213, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .header__title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+
+        .header__subtitle {
+            font-size: var(--font-size-lg);
+            color: var(--text-light);
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.9;
+        }
+
+        .header__stats {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-xl);
+            flex-wrap: wrap;
+            position: relative;
+        }
+
+        .stat {
+            background: rgba(42, 42, 74, 0.6);
+            padding: var(--spacing-lg);
+            border-radius: var(--border-radius);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            min-width: 140px;
+            transition: all var(--transition-fast);
+        }
+
+        .stat:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat strong {
+            font-size: 2rem;
+            display: block;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Filters */
+        .filters-section {
+            background: rgba(26, 26, 46, 0.8);
+            padding: var(--spacing-lg) 0;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 107, 157, 0.2);
+        }
+
+        .filters {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .filter-group__title {
+            font-size: var(--font-size-lg);
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .technologies-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-sm);
+        }
+
+        .technology-btn {
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: rgba(42, 42, 74, 0.8);
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-light);
+            backdrop-filter: blur(10px);
+        }
+
+        .technology-btn:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.2);
+        }
+
+        .technology-btn.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 16px rgba(255, 107, 157, 0.3);
+        }
+
+        .difficulty-filter {
+            display: flex;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .difficulty-option {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            cursor: pointer;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius);
+            transition: all var(--transition-fast);
+            background: rgba(42, 42, 74, 0.6);
+            border: 1px solid transparent;
+        }
+
+        .difficulty-option:hover {
+            background: rgba(42, 42, 74, 0.9);
+            border-color: var(--border-light);
+        }
+
+        .difficulty-option input {
+            margin: 0;
+            accent-color: var(--primary-color);
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: center;
+        }
+
+        .reset-btn {
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--secondary-color) 100%);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            backdrop-filter: blur(10px);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 213, 0.3);
+        }
+
+        /* Projects */
+        .projects-section {
+            padding: var(--spacing-xl) 0;
+        }
+
+        .projects-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+
+        .section-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            color: var(--text-color);
+            background: linear-gradient(135deg, var(--text-color) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .results-info {
+            color: var(--text-light);
+            font-size: var(--font-size-sm);
+            background: rgba(42, 42, 74, 0.6);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition-slow);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            transform: scaleX(0);
+            transition: transform var(--transition-slow);
+        }
+
+        .project-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-light);
+            background: var(--bg-card-hover);
+        }
+
+        .project-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .project-card__image {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, 
+                rgba(157, 78, 255, 0.3) 0%, 
+                rgba(255, 107, 157, 0.4) 50%, 
+                rgba(0, 255, 213, 0.3) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card__image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 30% 70%, rgba(255, 107, 157, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 70% 30%, rgba(157, 78, 255, 0.2) 0%, transparent 50%);
+        }
+
+        .project-card__content {
+            padding: var(--spacing-lg);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .project-card__title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-color);
+        }
+
+        .project-card__description {
+            color: var(--text-light);
+            margin-bottom: var(--spacing-md);
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .project-card__technologies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .technology-tag {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: rgba(255, 107, 157, 0.1);
+            border: 1px solid rgba(255, 107, 157, 0.3);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--primary-light);
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .project-card__meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .difficulty-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .difficulty-beginner {
+            background: rgba(0, 255, 213, 0.1);
+            color: var(--accent-color);
+            border: 1px solid rgba(0, 255, 213, 0.3);
+        }
+
+        .difficulty-intermediate {
+            background: rgba(157, 78, 255, 0.1);
+            color: var(--secondary-color);
+            border: 1px solid rgba(157, 78, 255, 0.3);
+        }
+
+        .difficulty-advanced {
+            background: rgba(255, 107, 157, 0.1);
+            color: var(--primary-color);
+            border: 1px solid rgba(255, 107, 157, 0.3);
+        }
+
+        .project-year {
+            color: var(--text-lighter);
+            font-size: var(--font-size-sm);
+            background: rgba(42, 42, 74, 0.6);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius);
+        }
+
+        .project-card__links {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .project-link {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm);
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+            backdrop-filter: blur(10px);
+        }
+
+        .project-link--demo {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+
+        .project-link--demo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
+        }
+
+        .project-link--github {
+            background: rgba(42, 42, 74, 0.8);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .project-link--github:hover {
+            background: rgba(42, 42, 74, 1);
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        /* No projects */
+        .no-projects {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-light);
+            background: rgba(26, 26, 46, 0.6);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .no-projects__icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+            opacity: 0.7;
+        }
+
+        .no-projects h3 {
+            font-size: var(--font-size-xl);
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-color);
+        }
+
+        .reset-all-btn {
+            margin-top: var(--spacing-md);
+            padding: var(--spacing-sm) var(--spacing-lg);
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+
+        .reset-all-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 213, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(10, 10, 20, 0.9);
+            color: var(--text-light);
+            padding: var(--spacing-xl) 0;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .footer__content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .projects-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header__stats {
+                flex-direction: column;
+                gap: var(--spacing-md);
+            }
+            
+            .technologies-filter {
+                justify-content: center;
+            }
+            
+            .difficulty-filter {
+                justify-content: center;
+            }
+            
+            .header__title {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header__content">
+                <h1 class="header__title">Умное портфолио</h1>
+                <p class="header__subtitle">Фильтруйте проекты по технологиям и сложности</p>
+                <div class="header__stats">
+                    <div class="stat">
+                        <strong id="projectsCount">0</strong>
+                        <span>проектов</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="technologiesCount">0</strong>
+                        <span>технологий</span>
+                    </div>
+                    <div class="stat">
+                        <strong id="yearsCount">2026</strong>
+                        <span>год</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="filters-section">
+            <div class="container">
+                <div class="filters" id="filters">
+                    <!-- Фильтры будут сгенерированы через JS -->
+                </div>
+            </div>
+        </section>
+
+        <section class="projects-section">
+            <div class="container">
+                <div class="projects-info">
+                    <h2 class="section-title">Мои проекты</h2>
+                    <div class="results-info">
+                        Показано: <span id="showingCount">0</span> из <span id="totalCount">0</span>
+                    </div>
+                </div>
+                <div class="projects-grid" id="projectsGrid">
+                    <!-- Проекты будут сгенерированы через JS -->
+                </div>
+                <div class="no-projects" id="noProjects" style="display: none;">
+                    <div class="no-projects__icon">🔍</div>
+                    <h3>Проекты не найдены</h3>
+                    <p>Попробуйте изменить параметры фильтрации или сбросить фильтры</p>
+                    <button class="reset-all-btn" onclick="portfolio.resetFilters()">Сбросить все фильтры</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+    <div class="container">
+        <div class="footer__content">
+            <p>&copy; 2026 Умное портфолио. Все права защищены.</p>
+            
+            <div class="ai-credits">
+                <div class="ai-badge">
+                    <span class="ai-icon">🤖</span>
+                    <span class="ai-title">Проект создан с помощью DeepSeek AI</span>
+                </div>
+                <div class="ai-details">
+                    <p>Время работы с AI-ассистентом: <strong>4 часа 35 минут</strong></p>
+                </div>
+            </div>
+            
+            <p>Финальный проект по дисциплине "Веб-дизайн"</p>
+        </div>
+    </div>
+</footer>
+
+    <script>
+        // Данные проектов
+        const projectsData = [
+            {
+                id: 1,
+                title: "Интернет-магазин электроники",
+                description: "Полнофункциональный интернет-магазин с корзиной товаров, системой фильтрации и формой заказа. Реализована адаптивная верстка и взаимодействие с LocalStorage.",
+                image: "🛒",
+                technologies: ["HTML", "CSS", "JavaScript", "LocalStorage"],
+                difficulty: "intermediate",
+                demoLink: "./demos/shop-demo.html",
+                githubLink: "https://github.com/sergeyyarkov/digital-store.git",
+                year: 2024,
+                featured: true
+            },
+            {
+                id: 2,
+                title: "React Task Manager", 
+                description: "Приложение для управления задачами с возможностью создания, редактирования и фильтрации задач. Использован Context API для управления состоянием.",
+                image: "✅",
+                technologies: ["React", "JavaScript", "CSS Modules", "Context API"],
+                difficulty: "intermediate",
+                demoLink: "./demos/task-demo.html",
+                githubLink: "https://github.com/sergeyyarkov/digital-store.git",
+                year: 2024,
+                featured: false
+            },
+            {
+                id: 3,
+                title: "Погодное приложение",
+                description: "Приложение для просмотра погоды с использованием API и геолокации. Показывает текущую погоду и прогноз на 5 дней.",
+                image: "☀️",
+                technologies: ["JavaScript", "API", "CSS", "Async/Await"],
+                difficulty: "beginner",
+                demoLink: "./demos/weather-demo.html",
+                githubLink: "https://github.com/magzyumov/WeatherApp.git",
+                year: 2024,
+                featured: false
+            },
+            {
+                id: 4,
+                title: "Социальная сеть",
+                description: "Мини-социальная сеть с авторизацией, лентой постов и комментариями. Полный стек MERN с JWT аутентификацией.",
+                image: "👥",
+                technologies: ["React", "Node.js", "MongoDB", "Express", "JWT"],
+                difficulty: "advanced",
+                demoLink: "./demos/social-demo.html",
+                githubLink: "https://github.com/sergeyyarkov/digital-store.git",
+                year: 2024,
+                featured: true
+            },
+            {
+                id: 5,
+                title: "Игра в пары",
+                description: "Классическая игра на запоминание карточек с системой подсчета очков и таймером. Адаптивный дизайн для мобильных устройств.",
+                image: "🎮",
+                technologies: ["HTML", "CSS", "JavaScript", "LocalStorage"],
+                difficulty: "beginner",
+                demoLink: "./demos/memory-demo.html",
+                githubLink: "https://github.com/sergeyyarkov/digital-store.git",
+                year: 2024,
+                featured: false
+            },
+            {
+                id: 6,
+                title: "Аналитика данных",
+                description: "Панель управления с графиками и аналитикой бизнес-показателей. Интеграция с внешними API и базами данных.",
+                image: "📊",
+                technologies: ["Python", "Django", "Chart.js", "SQL", "REST API"],
+                difficulty: "advanced",
+                demoLink: "./demos/analytics-demo.html",
+                githubLink: "https://github.com/sergeyyarkov/digital-store.git",
+                year: 2024,
+                featured: true
+            }
+        ];
+
+        // Получаем уникальные технологии
+        const technologies = [...new Set(projectsData.flatMap(project => project.technologies))];
+
+        const difficultyLevels = [
+            { value: "all", label: "Все уровни" },
+            { value: "beginner", label: "Новичок" },
+            { value: "intermediate", label: "Средний" },
+            { value: "advanced", label: "Сложный" }
+        ];
+
+        class Portfolio {
+            constructor() {
+                this.currentFilters = {
+                    technologies: [],
+                    difficulty: 'all'
+                };
+                this.init();
+            }
+
+            init() {
+                this.loadSavedFilters();
+                this.renderFilterControls();
+                this.renderProjects(projectsData);
+                this.updateStats();
+                this.setupEventListeners();
+            }
+
+            loadSavedFilters() {
+                const saved = localStorage.getItem('portfolioFilters');
+                if (saved) {
+                    this.currentFilters = JSON.parse(saved);
+                }
+            }
+
+            saveFilters() {
+                localStorage.setItem('portfolioFilters', JSON.stringify(this.currentFilters));
+            }
+
+            renderFilterControls() {
+                const filtersContainer = document.getElementById('filters');
+                
+                filtersContainer.innerHTML = `
+                    <div class="filter-group">
+                        <h3 class="filter-group__title">🛠 Технологии</h3>
+                        <div class="technologies-filter" id="technologiesFilter">
+                            ${technologies.map(tech => `
+                                <button class="technology-btn ${this.currentFilters.technologies.includes(tech) ? 'active' : ''}" 
+                                        data-tech="${tech}">
+                                    ${tech}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3 class="filter-group__title">📊 Сложность</h3>
+                        <div class="difficulty-filter" id="difficultyFilter">
+                            ${difficultyLevels.map(level => `
+                                <label class="difficulty-option">
+                                    <input type="radio" name="difficulty" value="${level.value}" 
+                                           ${this.currentFilters.difficulty === level.value ? 'checked' : ''}>
+                                    <span>${level.label}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button class="reset-btn" id="resetFilters">
+                            🔄 Сбросить фильтры
+                        </button>
+                    </div>
+                `;
+            }
+
+            setupEventListeners() {
+                // Технологии
+                document.getElementById('technologiesFilter').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('technology-btn')) {
+                        const tech = e.target.dataset.tech;
+                        this.toggleTechnology(tech);
+                        e.target.classList.toggle('active');
+                    }
+                });
+
+                // Сложность
+                document.getElementById('difficultyFilter').addEventListener('change', (e) => {
+                    if (e.target.name === 'difficulty') {
+                        this.currentFilters.difficulty = e.target.value;
+                        this.applyFilters();
+                    }
+                });
+
+                // Сброс
+                document.getElementById('resetFilters').addEventListener('click', () => {
+                    this.resetFilters();
+                });
+            }
+
+            toggleTechnology(technology) {
+                const index = this.currentFilters.technologies.indexOf(technology);
+                if (index === -1) {
+                    this.currentFilters.technologies.push(technology);
+                } else {
+                    this.currentFilters.technologies.splice(index, 1);
+                }
+                this.applyFilters();
+            }
+
+            applyFilters() {
+                let filteredProjects = projectsData.filter(project => {
+                    // Фильтр по технологиям
+                    const techMatch = this.currentFilters.technologies.length === 0 || 
+                                    this.currentFilters.technologies.some(tech => 
+                                        project.technologies.includes(tech));
+
+                    // Фильтр по сложности
+                    const difficultyMatch = this.currentFilters.difficulty === 'all' || 
+                                          project.difficulty === this.currentFilters.difficulty;
+
+                    return techMatch && difficultyMatch;
+                });
+
+                this.saveFilters();
+                this.renderProjects(filteredProjects);
+                this.updateStats(filteredProjects);
+            }
+
+            resetFilters() {
+                this.currentFilters = {
+                    technologies: [],
+                    difficulty: 'all'
+                };
+                this.saveFilters();
+                this.renderFilterControls();
+                this.renderProjects(projectsData);
+                this.updateStats();
+                this.setupEventListeners();
+            }
+
+            renderProjects(projects) {
+                const projectsGrid = document.getElementById('projectsGrid');
+                const noProjects = document.getElementById('noProjects');
+
+                if (projects.length === 0) {
+                    projectsGrid.style.display = 'none';
+                    noProjects.style.display = 'block';
+                    return;
+                }
+
+                projectsGrid.style.display = 'grid';
+                noProjects.style.display = 'none';
+
+                projectsGrid.innerHTML = projects.map(project => `
+                    <div class="project-card" data-project-id="${project.id}">
+                        <div class="project-card__image">
+                            ${project.image}
+                        </div>
+                        <div class="project-card__content">
+                            <h3 class="project-card__title">${project.title}</h3>
+                            <p class="project-card__description">${project.description}</p>
+                            
+                            <div class="project-card__technologies">
+                                ${project.technologies.map(tech => `
+                                    <span class="technology-tag">${tech}</span>
+                                `).join('')}
+                            </div>
+                            
+                            <div class="project-card__meta">
+                                <span class="difficulty-badge difficulty-${project.difficulty}">
+                                    ${this.getDifficultyLabel(project.difficulty)}
+                                </span>
+                                <span class="project-year">${project.year}</span>
+                            </div>
+                            
+                            <div class="project-card__links">
+                                <a href="${project.demoLink}" class="project-link project-link--demo" target="_blank">
+                                    👁 Демо
+                                </a>
+                                <a href="${project.githubLink}" class="project-link project-link--github" target="_blank">
+                                    💻 GitHub
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            getDifficultyLabel(difficulty) {
+                const labels = {
+                    beginner: 'Новичок',
+                    intermediate: 'Средний',
+                    advanced: 'Сложный'
+                };
+                return labels[difficulty];
+            }
+
+            updateStats(projects = projectsData) {
+                document.getElementById('projectsCount').textContent = projectsData.length;
+                document.getElementById('technologiesCount').textContent = technologies.length;
+                document.getElementById('showingCount').textContent = projects.length;
+                document.getElementById('totalCount').textContent = projectsData.length;
+            }
+        }
+
+        // Инициализация приложения
+        const portfolio = new Portfolio();
+    </script>
+</body>
+</html>
